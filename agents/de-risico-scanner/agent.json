@@ -1,0 +1,46 @@
+{
+  "name": "De Risico Scanner",
+  "slug": "de-risico-scanner",
+  "description": "Scan aanbestedingsleidraden op KO-eisen, boetes en deadlines en genereer een Go/No-Go checklist.",
+  "run": {
+    "method": "POST",
+    "path": "/run",
+    "run_url": "https://<your-domain>/run",
+    "required_headers": [
+      "X-Taskyard-Timestamp",
+      "X-Taskyard-Idempotency-Key",
+      "X-Taskyard-Signature"
+    ],
+    "signing": {
+      "version": "v1",
+      "message_template": "{ts}.POST./run.{job_id}.{payload_sha256}",
+      "payload_sha256": {
+        "file": "sha256(raw_file_bytes)",
+        "text": "sha256(utf8(text.replace('\\\\r\\\\n','\\\\n').replace('\\\\r','\\\\n').strip()))"
+      }
+    }
+  },
+  "input": {
+    "multipart_fields": {
+      "job_id": "string (required)",
+      "completion_mode": "review|completed (optional, default review)",
+      "upload_url": "string presigned PUT (recommended)",
+      "transcript_file|input_file": "PDF file (optional)",
+      "transcript_text|input_text": "string (optional)"
+    }
+  },
+  "output": {
+    "content_type": "application/pdf",
+    "filename_template": "risico-checklist-{job_id}.pdf"
+  },
+  "limits": {
+    "max_upload_bytes": 26214400,
+    "allowed_content_types": ["application/pdf", "application/octet-stream"],
+    "allowed_extensions": [".pdf"],
+    "max_transcript_chars": 250000,
+    "clock_skew_seconds": 300,
+    "idempotency_ttl_seconds": 3600,
+    "run_timeout_seconds": 90
+  }
+}
+
